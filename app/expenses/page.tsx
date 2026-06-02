@@ -19,6 +19,7 @@ import { calculateExpenseShares, getExpenseTotal } from "@/utils/settlement";
 
 interface ExpenseFormState {
   id: string | null;
+  updatedAt?: string;
   date: string;
   title: string;
   amount: string;
@@ -73,6 +74,7 @@ export default function ExpensesPage() {
   function openEditForm(expense: Expense) {
     setForm({
       id: expense.id,
+      updatedAt: expense.updatedAt,
       date: expense.date,
       title: expense.title,
       amount: String(expense.amount),
@@ -401,6 +403,7 @@ function SelectMember({ label, members, value, onChange }: { label: string; memb
 function createEmptyForm(members: Member[]): ExpenseFormState {
   return {
     id: null,
+    updatedAt: undefined,
     date: today,
     title: "",
     amount: "",
@@ -415,6 +418,7 @@ function createEmptyForm(members: Member[]): ExpenseFormState {
 function toExpense(form: ExpenseFormState): Expense {
   return {
     id: form.id ?? "",
+    updatedAt: form.updatedAt,
     date: form.date || today,
     title: form.title.trim() || "새 비용",
     amount: Number(form.amount) || 0,

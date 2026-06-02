@@ -4,6 +4,7 @@ import { createSupabaseRestClient } from "./supabaseClient";
 import { fromCarTrip, fromCarTripPassenger, removeUndefined, toCarTrip, type CarTripRow } from "./supabaseMappers";
 
 const carTripColumns = "*,car_trip_passengers(member_id,share_type,amount,ratio)";
+const conflictMessage = "다른 사람이 먼저 수정했습니다. 새로고침한 뒤 다시 수정해 주세요.";
 
 export function createCarTripsRepository(client?: SupabaseRestClient): CarTripsRepository {
   const getClient = () => client ?? createSupabaseRestClient();
@@ -35,9 +36,14 @@ export function createCarTripsRepository(client?: SupabaseRestClient): CarTripsR
     },
     async update(id: string, input: UpdateCarTripInput) {
       const activeClient = getClient();
-      const rows = await activeClient.patch<CarTripRow>("car_trips", { id: `eq.${id}`, house_id: `eq.${activeClient.houseId}` }, removeUndefined(fromCarTrip(input)), {
-        columns: "*"
-      });
+      const query: Record<string, string> = { id: `eq.${id}`, house_id: `eq.${activeClient.houseId}` };
+      if (input.updatedAt) {
+        query.updated_at = `eq.${input.updatedAt}`;
+      }
+      const rows = await activeClient.patch<CarTripRow>("car_trips", query, removeUndefined(fromCarTrip(input)), { columns: "*" });
+      if (rows.length === 0) {
+        throw new Error(conflictMessage);
+      }
       if (input.passengers) {
         await replacePassengers(id, input.passengers);
       }

@@ -22,6 +22,7 @@ export interface MemberRow {
   account_number: string | null;
   is_active: boolean;
   created_at: string;
+  updated_at?: string;
 }
 
 export interface ChoreRow {
@@ -63,6 +64,7 @@ export interface ExpenseRow {
   paid_by_member_id: string;
   category: string;
   memo: string | null;
+  updated_at?: string;
   expense_participants?: ExpenseParticipantRow[];
 }
 
@@ -86,6 +88,7 @@ export interface CarTripRow {
   toll_fee: number;
   extra_fee: number;
   memo: string | null;
+  updated_at?: string;
   car_trip_passengers?: CarTripPassengerRow[];
 }
 
@@ -109,7 +112,8 @@ export function toMember(row: MemberRow): Member {
     accountBank: row.account_bank ?? "",
     accountNumber: row.account_number ?? "",
     isActive: row.is_active,
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    updatedAt: row.updated_at
   };
 }
 
@@ -186,7 +190,8 @@ export function toExpense(row: ExpenseRow): Expense {
     paidBy: row.paid_by_member_id,
     category: row.category as ExpenseCategory,
     memo: row.memo,
-    participants: (row.expense_participants ?? []).map(toExpenseParticipant)
+    participants: (row.expense_participants ?? []).map(toExpenseParticipant),
+    updatedAt: row.updated_at
   };
 }
 
@@ -226,7 +231,8 @@ export function toCarTrip(row: CarTripRow): CarTrip {
     tollFee: row.toll_fee,
     extraFee: row.extra_fee,
     memo: row.memo,
-    passengers: (row.car_trip_passengers ?? []).map(toCarTripPassenger)
+    passengers: (row.car_trip_passengers ?? []).map(toCarTripPassenger),
+    updatedAt: row.updated_at
   };
 }
 

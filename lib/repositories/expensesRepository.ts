@@ -4,6 +4,7 @@ import { createSupabaseRestClient } from "./supabaseClient";
 import { fromExpense, fromExpenseParticipant, removeUndefined, toExpense, type ExpenseRow } from "./supabaseMappers";
 
 const expenseColumns = "*,expense_participants(member_id,share_type,amount,ratio)";
+const conflictMessage = "다른 사람이 먼저 수정했습니다. 새로고침한 뒤 다시 수정해 주세요.";
 
 export function createExpensesRepository(client?: SupabaseRestClient): ExpensesRepository {
   const getClient = () => client ?? createSupabaseRestClient();
@@ -35,9 +36,14 @@ export function createExpensesRepository(client?: SupabaseRestClient): ExpensesR
     },
     async update(id: string, input: UpdateExpenseInput) {
       const activeClient = getClient();
-      const rows = await activeClient.patch<ExpenseRow>("expenses", { id: `eq.${id}`, house_id: `eq.${activeClient.houseId}` }, removeUndefined(fromExpense(input)), {
-        columns: "*"
-      });
+      const query: Record<string, string> = { id: `eq.${id}`, house_id: `eq.${activeClient.houseId}` };
+      if (input.updatedAt) {
+        query.updated_at = `eq.${input.updatedAt}`;
+      }
+      const rows = await activeClient.patch<ExpenseRow>("expenses", query, removeUndefined(fromExpense(input)), { columns: "*" });
+      if (rows.length === 0) {
+        throw new Error(conflictMessage);
+      }
       if (input.participants) {
         await replaceParticipants(id, input.participants);
       }

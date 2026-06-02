@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCarTripsRepository } from "./carTripsRepository";
+import { createExpensesRepository } from "./expensesRepository";
 import { createMockChoreAssignmentsRepository, createMockChoresRepository } from "./mockRepositories";
 import { createMembersRepository } from "./membersRepository";
 import { toChore, toExpense } from "./supabaseMappers";
@@ -31,6 +32,15 @@ function createFakeClient(): SupabaseRestClient & { calls: unknown[] } {
       calls.push(["delete", table, query]);
     }
   };
+}
+
+function createConflictClient(): SupabaseRestClient & { calls: unknown[] } {
+  const client = createFakeClient();
+  client.patch = async (table, query, row, options) => {
+    client.calls.push(["patch", table, query, row, options]);
+    return [] as never[];
+  };
+  return client;
 }
 
 describe("Supabase repositories", () => {
@@ -95,6 +105,55 @@ describe("Supabase repositories", () => {
       },
       undefined
     ]);
+  });
+
+  it("checks expense updated_at before updating to avoid overwriting another save", async () => {
+    const client = createFakeClient();
+    const repository = createExpensesRepository(client);
+
+    await repository.update("expense-1", {
+      date: "2026-06-03",
+      title: "Dinner",
+      amount: 30000,
+      paidBy: "m1",
+      category: "grocery",
+      memo: null,
+      participants: [],
+      updatedAt: "2026-06-03T10:00:00.000Z"
+    });
+
+    expect(client.calls[0]).toEqual([
+      "patch",
+      "expenses",
+      { id: "eq.expense-1", house_id: "eq.house-1", updated_at: "eq.2026-06-03T10:00:00.000Z" },
+      {
+        date: "2026-06-03",
+        title: "Dinner",
+        amount: 30000,
+        paid_by_member_id: "m1",
+        category: "grocery",
+        memo: null
+      },
+      { columns: "*" }
+    ]);
+  });
+
+  it("throws when an expense was already updated by someone else", async () => {
+    const client = createConflictClient();
+    const repository = createExpensesRepository(client);
+
+    await expect(
+      repository.update("expense-1", {
+        date: "2026-06-03",
+        title: "Dinner",
+        amount: 30000,
+        paidBy: "m1",
+        category: "grocery",
+        memo: null,
+        participants: [],
+        updatedAt: "2026-06-03T10:00:00.000Z"
+      })
+    ).rejects.toThrow("다른 사람이 먼저 수정했습니다");
   });
 });
 

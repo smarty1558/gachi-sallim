@@ -18,6 +18,7 @@ import { calculateCarTripShares, getCarTripAmount, getCarTripCostPerKm, getCarTr
 
 interface CarTripFormState {
   id: string | null;
+  updatedAt?: string;
   date: string;
   title: string;
   driverId: string;
@@ -75,6 +76,7 @@ export default function CarTripsPage() {
   function openEditForm(trip: CarTrip) {
     setForm({
       id: trip.id,
+      updatedAt: trip.updatedAt,
       date: trip.date,
       title: trip.title,
       driverId: trip.driverId,
@@ -413,6 +415,7 @@ function NumberField({ label, suffix, value, onChange }: { label: string; suffix
 function createEmptyForm(members: Member[], settings: HouseSettings | null): CarTripFormState {
   return {
     id: null,
+    updatedAt: undefined,
     date: today,
     title: "",
     driverId: members[0]?.id ?? "",
@@ -432,6 +435,7 @@ function createEmptyForm(members: Member[], settings: HouseSettings | null): Car
 function toCarTrip(form: CarTripFormState): CarTrip {
   return {
     id: form.id ?? "",
+    updatedAt: form.updatedAt,
     date: form.date || today,
     title: form.title.trim() || "새 차량 기록",
     driverId: form.driverId,

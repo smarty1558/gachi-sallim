@@ -14,6 +14,7 @@ export interface Member {
   accountNumber: string;
   isActive: boolean;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface Chore {
@@ -56,6 +57,7 @@ export interface Expense {
   category: ExpenseCategory;
   memo: string | null;
   participants: ExpenseParticipant[];
+  updatedAt?: string;
 }
 
 export interface CarTripPassenger extends ExpenseParticipant {}
@@ -74,6 +76,7 @@ export interface CarTrip {
   extraFee: number;
   passengers: CarTripPassenger[];
   memo: string | null;
+  updatedAt?: string;
 }
 
 export interface SettlementBalance {

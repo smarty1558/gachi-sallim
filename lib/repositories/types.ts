@@ -17,8 +17,8 @@ export interface CrudRepository<TItem, TCreate, TUpdate> {
   update(id: string, input: TUpdate): Promise<TItem>;
 }
 
-export type CreateMemberInput = Omit<Member, "id" | "createdAt">;
-export type UpdateMemberInput = Partial<CreateMemberInput>;
+export type CreateMemberInput = Omit<Member, "id" | "createdAt" | "updatedAt">;
+export type UpdateMemberInput = Partial<CreateMemberInput> & { updatedAt?: string };
 
 export type CreateChoreInput = Omit<Chore, "id">;
 export type UpdateChoreInput = Partial<CreateChoreInput>;
@@ -26,11 +26,11 @@ export type UpdateChoreInput = Partial<CreateChoreInput>;
 export type CreateChoreAssignmentInput = Omit<ChoreAssignment, "id">;
 export type UpdateChoreAssignmentInput = Partial<CreateChoreAssignmentInput>;
 
-export type CreateExpenseInput = Omit<Expense, "id">;
-export type UpdateExpenseInput = Partial<CreateExpenseInput>;
+export type CreateExpenseInput = Omit<Expense, "id" | "updatedAt">;
+export type UpdateExpenseInput = Partial<CreateExpenseInput> & { updatedAt?: string };
 
-export type CreateCarTripInput = Omit<CarTrip, "id">;
-export type UpdateCarTripInput = Partial<CreateCarTripInput>;
+export type CreateCarTripInput = Omit<CarTrip, "id" | "updatedAt">;
+export type UpdateCarTripInput = Partial<CreateCarTripInput> & { updatedAt?: string };
 
 export type CreateHouseSettingsInput = HouseSettings;
 export type UpdateHouseSettingsInput = Partial<HouseSettings>;
