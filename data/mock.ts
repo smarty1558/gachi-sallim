@@ -17,7 +17,7 @@ export const currentMonthLabel = "2026-05";
 export const members: Member[] = [
   {
     id: "m1",
-    name: "김민준",
+    name: "조은오",
     color: "#16a34a",
     accountBank: "카카오뱅크",
     accountNumber: "3333-12-1204",
@@ -26,7 +26,7 @@ export const members: Member[] = [
   },
   {
     id: "m2",
-    name: "이지은",
+    name: "박학민",
     color: "#2563eb",
     accountBank: "토스뱅크",
     accountNumber: "1000-44-4421",
@@ -35,7 +35,7 @@ export const members: Member[] = [
   },
   {
     id: "m3",
-    name: "박서준",
+    name: "엄지훈",
     color: "#f97316",
     accountBank: "신한은행",
     accountNumber: "110-8830-8830",
@@ -44,7 +44,7 @@ export const members: Member[] = [
   },
   {
     id: "m4",
-    name: "최하린",
+    name: "김정환",
     color: "#9333ea",
     accountBank: "국민은행",
     accountNumber: "7019-01-7019",
