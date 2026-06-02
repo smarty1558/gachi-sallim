@@ -33,14 +33,6 @@ export function createMembersRepository(client?: SupabaseRestClient): MembersRep
         throw new Error("멤버를 찾지 못했습니다. Supabase 멤버 초기화 SQL을 다시 실행해 주세요.");
       }
       return toMember(rows[0]);
-    },
-    async deactivate(id: string) {
-      const activeClient = getClient();
-      const rows = await activeClient.patch<MemberRow>("house_members", { id: `eq.${id}`, house_id: `eq.${activeClient.houseId}` }, { is_active: false });
-      if (rows.length === 0) {
-        throw new Error("멤버를 찾지 못했습니다. Supabase 멤버 초기화 SQL을 다시 실행해 주세요.");
-      }
-      return toMember(rows[0]);
     }
   };
 }

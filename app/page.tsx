@@ -42,7 +42,7 @@ export default function DashboardPage() {
   }, [data]);
   const monthlyExpenses = data ? filterByMonth(data.expenses, selectedMonth.year, selectedMonth.month) : [];
   const monthlyCarTrips = data ? filterByMonth(data.carTrips, selectedMonth.year, selectedMonth.month) : [];
-  const balances = data ? calculateMonthlyBalances(data.expenses, data.carTrips, data.members, selectedMonth.year, selectedMonth.month) : [];
+  const balances = data ? calculateMonthlyBalances(data.expenses, data.carTrips, members, selectedMonth.year, selectedMonth.month) : [];
   const unpaidTransfers = generateSettlementTransfers(balances).filter((transfer) => transfer.status !== "paid");
 
   return (

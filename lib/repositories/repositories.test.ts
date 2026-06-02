@@ -55,7 +55,13 @@ describe("Supabase repositories", () => {
       accountNumber: "123",
       isActive: true
     });
-    await repository.deactivate("member-1");
+    await repository.update("member-1", {
+      name: "Mina Updated",
+      color: "#16a34a",
+      accountBank: "New Bank",
+      accountNumber: "456",
+      isActive: true
+    });
 
     expect(client.calls[0]).toEqual([
       "insert",
@@ -70,7 +76,19 @@ describe("Supabase repositories", () => {
       },
       undefined
     ]);
-    expect(client.calls[1]).toEqual(["patch", "house_members", { id: "eq.member-1", house_id: "eq.house-1" }, { is_active: false }, undefined]);
+    expect(client.calls[1]).toEqual([
+      "patch",
+      "house_members",
+      { id: "eq.member-1", house_id: "eq.house-1" },
+      {
+        name: "Mina Updated",
+        color: "#16a34a",
+        account_bank: "New Bank",
+        account_number: "456",
+        is_active: true
+      },
+      undefined
+    ]);
   });
 
   it("replaces car trip passengers after creating a trip", async () => {

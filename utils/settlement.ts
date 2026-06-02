@@ -45,18 +45,16 @@ export function calculateMonthlyBalances(
   month: number
 ): SettlementBalance[] {
   const balances = new Map(
-    members
-      .filter((member) => member.isActive)
-      .map((member) => [
-        member.id,
-        {
-          memberId: member.id,
-          paid: 0,
-          shouldPay: 0,
-          balance: 0,
-          status: "paid" as const
-        }
-      ])
+    members.map((member) => [
+      member.id,
+      {
+        memberId: member.id,
+        paid: 0,
+        shouldPay: 0,
+        balance: 0,
+        status: "paid" as const
+      }
+    ])
   );
 
   for (const expense of expenses.filter((expense) => isInMonth(expense.date, year, month))) {

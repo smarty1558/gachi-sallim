@@ -15,7 +15,6 @@ import { useAsyncResource } from "@/lib/useAsyncResource";
 import type { CarTrip, HouseSettings, Member } from "@/types";
 import { formatCurrency, formatDate } from "@/utils/format";
 import { calculateCarTripShares, getCarTripAmount, getCarTripCostPerKm, getCarTripFuelCost } from "@/utils/settlement";
-import { getActiveMembers, getSelectableMembers } from "@/utils/members";
 
 interface CarTripFormState {
   id: string | null;
@@ -50,7 +49,6 @@ export default function CarTripsPage() {
   const { data, error, isLoading, reload } = useAsyncResource(load);
   const trips = data?.trips ?? emptyTrips;
   const members = data?.members ?? emptyMembers;
-  const activeMembers = getActiveMembers(members);
   const settings = data?.settings ?? null;
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
@@ -68,12 +66,9 @@ export default function CarTripsPage() {
   const previewFuelCost = getCarTripFuelCost(previewTrip);
   const previewCostPerKm = getCarTripCostPerKm(previewTrip);
   const previewShares = calculateCarTripShares(previewTrip);
-  const selectablePassengers = getSelectableMembers(members, form.passengerIds);
-  const selectableDrivers = getSelectableMembers(members, form.driverId ? [form.driverId] : []);
-  const selectablePayers = getSelectableMembers(members, form.paidBy ? [form.paidBy] : []);
 
   function openCreateForm() {
-    setForm(createEmptyForm(activeMembers, settings));
+    setForm(createEmptyForm(members, settings));
     setMutationError(null);
     setIsFormOpen(true);
   }
@@ -156,9 +151,9 @@ export default function CarTripsPage() {
   function selectAllPassengers() {
     setForm((current) => ({
       ...current,
-      passengerIds: activeMembers.map((member) => member.id),
+      passengerIds: members.map((member) => member.id),
       shareInputs: {
-        ...Object.fromEntries(activeMembers.map((member) => [member.id, current.shareInputs[member.id] ?? { shareType: "equal", value: "" }])),
+        ...Object.fromEntries(members.map((member) => [member.id, current.shareInputs[member.id] ?? { shareType: "equal", value: "" }])),
         ...current.shareInputs
       }
     }));
@@ -216,8 +211,8 @@ export default function CarTripsPage() {
               <AmountRow label="예상 유류비" amount={Math.round(previewFuelCost)} />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <SelectMember label="운전자" members={selectableDrivers} value={form.driverId} onChange={(driverId) => setForm({ ...form, driverId })} />
-              <SelectMember label="결제자" members={selectablePayers} value={form.paidBy} onChange={(paidBy) => setForm({ ...form, paidBy })} />
+              <SelectMember label="운전자" members={members} value={form.driverId} onChange={(driverId) => setForm({ ...form, driverId })} />
+              <SelectMember label="결제자" members={members} value={form.paidBy} onChange={(paidBy) => setForm({ ...form, paidBy })} />
             </div>
             <div className="grid grid-cols-3 gap-3">
               <NumberField label="주차비" value={form.parkingFee} onChange={(parkingFee) => setForm({ ...form, parkingFee })} />
@@ -236,13 +231,13 @@ export default function CarTripsPage() {
                   전체 탑승
                 </button>
               </div>
-              <MemberChipSelector members={selectablePassengers} selectedIds={form.passengerIds} onToggle={togglePassenger} />
+              <MemberChipSelector members={members} selectedIds={form.passengerIds} onToggle={togglePassenger} />
             </fieldset>
 
             <fieldset>
               <legend className="mb-2 text-sm font-bold text-slate-700">분담 방식</legend>
               <ShareSplitEditor
-                members={selectablePassengers}
+                members={members}
                 selectedIds={form.passengerIds}
                 shares={form.shareInputs}
                 onChange={(memberId, input) => setForm({ ...form, shareInputs: { ...form.shareInputs, [memberId]: input } })}

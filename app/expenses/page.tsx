@@ -16,7 +16,6 @@ import type { Expense, ExpenseCategory, Member } from "@/types";
 import { filterByMonth } from "@/utils/monthlyRecords";
 import { formatCurrency, formatDate } from "@/utils/format";
 import { calculateExpenseShares, getExpenseTotal } from "@/utils/settlement";
-import { getActiveMembers, getSelectableMembers } from "@/utils/members";
 
 interface ExpenseFormState {
   id: string | null;
@@ -52,9 +51,8 @@ export default function ExpensesPage() {
   }, [expensesRepository, membersRepository]);
   const { data, error, isLoading, reload } = useAsyncResource(load);
   const members = data?.members ?? emptyMembers;
-  const activeMembers = getActiveMembers(members);
   const expenses = data?.expenses ?? emptyExpenses;
-  const emptyForm = useMemo(() => createEmptyForm(activeMembers), [activeMembers]);
+  const emptyForm = useMemo(() => createEmptyForm(members), [members]);
   const [form, setForm] = useState<ExpenseFormState>(() => createEmptyForm([]));
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
@@ -66,8 +64,6 @@ export default function ExpensesPage() {
   );
   const previewExpense = useMemo(() => toExpense(form), [form]);
   const previewShares = calculateExpenseShares(previewExpense);
-  const selectableParticipants = getSelectableMembers(members, form.participantIds);
-  const selectablePayers = getSelectableMembers(members, form.paidBy ? [form.paidBy] : []);
 
   function openCreateForm() {
     setForm({ ...emptyForm, date: today });
@@ -148,9 +144,9 @@ export default function ExpensesPage() {
   function selectAllParticipants() {
     setForm((current) => ({
       ...current,
-      participantIds: activeMembers.map((member) => member.id),
+      participantIds: members.map((member) => member.id),
       shareInputs: {
-        ...Object.fromEntries(activeMembers.map((member) => [member.id, current.shareInputs[member.id] ?? { shareType: "equal", value: "" }])),
+        ...Object.fromEntries(members.map((member) => [member.id, current.shareInputs[member.id] ?? { shareType: "equal", value: "" }])),
         ...current.shareInputs
       }
     }));
@@ -247,7 +243,7 @@ export default function ExpensesPage() {
               </div>
             </fieldset>
 
-            <SelectMember label="결제자" members={selectablePayers} value={form.paidBy} onChange={(paidBy) => setForm({ ...form, paidBy })} />
+            <SelectMember label="결제자" members={members} value={form.paidBy} onChange={(paidBy) => setForm({ ...form, paidBy })} />
 
             <fieldset>
               <div className="mb-2 flex items-center justify-between">
@@ -261,13 +257,13 @@ export default function ExpensesPage() {
                   전체 선택
                 </button>
               </div>
-              <MemberChipSelector members={selectableParticipants} selectedIds={form.participantIds} onToggle={toggleParticipant} />
+              <MemberChipSelector members={members} selectedIds={form.participantIds} onToggle={toggleParticipant} />
             </fieldset>
 
             <fieldset>
               <legend className="mb-2 text-sm font-bold text-slate-700">분담 방식</legend>
               <ShareSplitEditor
-                members={selectableParticipants}
+                members={members}
                 selectedIds={form.participantIds}
                 shares={form.shareInputs}
                 onChange={(memberId, input) => setForm({ ...form, shareInputs: { ...form.shareInputs, [memberId]: input } })}

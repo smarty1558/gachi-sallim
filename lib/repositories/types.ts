@@ -35,9 +35,7 @@ export type UpdateCarTripInput = Partial<CreateCarTripInput> & { updatedAt?: str
 export type CreateHouseSettingsInput = HouseSettings;
 export type UpdateHouseSettingsInput = Partial<HouseSettings>;
 
-export interface MembersRepository extends CrudRepository<Member, CreateMemberInput, UpdateMemberInput> {
-  deactivate(id: string): Promise<Member>;
-}
+export interface MembersRepository extends CrudRepository<Member, CreateMemberInput, UpdateMemberInput> {}
 
 export interface ChoresRepository extends CrudRepository<Chore, CreateChoreInput, UpdateChoreInput> {
   deactivate(id: string): Promise<Chore>;

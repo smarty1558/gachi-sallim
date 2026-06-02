@@ -57,9 +57,6 @@ export function createMockMembersRepository(): MembersRepository {
       const member: Member = { ...(existing ?? members[0]), ...input, id, createdAt: existing?.createdAt ?? new Date().toISOString() };
       members = members.map((item) => (item.id === id ? member : item));
       return member;
-    },
-    async deactivate(id: string) {
-      return this.update(id, { isActive: false });
     }
   };
 }

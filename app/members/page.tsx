@@ -10,7 +10,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { getMembersRepository } from "@/lib/repositories";
 import { useAsyncResource } from "@/lib/useAsyncResource";
 import type { Member } from "@/types";
-import { getActiveMembers } from "@/utils/members";
 
 interface MemberFormState {
   id: string | null;
@@ -35,7 +34,7 @@ export default function MembersPage() {
   const repository = useMemo(() => getMembersRepository(), []);
   const loadMembers = useCallback(() => repository.list(), [repository]);
   const { data: members, error, isLoading, reload } = useAsyncResource(loadMembers);
-  const activeMembers = getActiveMembers(members ?? []);
+  const houseMembers = members ?? [];
   const [form, setForm] = useState<MemberFormState>(emptyForm);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
@@ -143,10 +142,10 @@ export default function MembersPage() {
 
       {isLoading ? <LoadingState label="멤버를 불러오는 중입니다." /> : null}
       {error ? <ErrorState message={error} onRetry={reload} /> : null}
-      {!isLoading && !error && activeMembers.length === 0 ? <EmptyState label="활성 멤버가 없습니다. Supabase에서 reset-members.sql을 실행해 주세요." /> : null}
+      {!isLoading && !error && houseMembers.length === 0 ? <EmptyState label="멤버가 없습니다. Supabase에서 reset-members.sql을 실행해 주세요." /> : null}
 
       <div className="space-y-3">
-        {activeMembers.map((member) => (
+        {houseMembers.map((member) => (
           <Card key={member.id}>
             <div className="flex items-center gap-3">
               <MemberAvatar name={member.name} color={member.color} size="lg" />
@@ -171,4 +170,3 @@ export default function MembersPage() {
     </>
   );
 }
-
