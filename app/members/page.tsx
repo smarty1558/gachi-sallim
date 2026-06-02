@@ -31,7 +31,8 @@ export default function MembersPage() {
   const [form, setForm] = useState<MemberFormState>(emptyForm);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
-  const activeMembers = getActiveMembers(members ?? []);
+  const [deletingMemberIds, setDeletingMemberIds] = useState<string[]>([]);
+  const activeMembers = getActiveMembers(members ?? []).filter((member) => !deletingMemberIds.includes(member.id));
 
   function openCreateForm() {
     setForm(emptyForm);
@@ -78,12 +79,14 @@ export default function MembersPage() {
 
   async function deactivateMember(memberId: string) {
     setMutationError(null);
+    setDeletingMemberIds((current) => [...current, memberId]);
     try {
       await repository.deactivate(memberId);
       await reload();
     } catch (caught) {
       setMutationError(caught instanceof Error ? caught.message : "멤버를 비활성화하지 못했습니다.");
     }
+    setDeletingMemberIds((current) => current.filter((id) => id !== memberId));
   }
 
   return (
