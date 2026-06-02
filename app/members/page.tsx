@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useMemo, useState } from "react";
-import { Pencil, Plus, UserX } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/DataState";
 import { MemberAvatar } from "@/components/MemberAvatar";
@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { getMembersRepository } from "@/lib/repositories";
 import { useAsyncResource } from "@/lib/useAsyncResource";
 import type { Member } from "@/types";
+import { getActiveMembers } from "@/utils/members";
 
 interface MemberFormState {
   id: string | null;
@@ -30,6 +31,7 @@ export default function MembersPage() {
   const [form, setForm] = useState<MemberFormState>(emptyForm);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
+  const activeMembers = getActiveMembers(members ?? []);
 
   function openCreateForm() {
     setForm(emptyForm);
@@ -144,10 +146,10 @@ export default function MembersPage() {
 
       {isLoading ? <LoadingState label="멤버를 불러오는 중입니다." /> : null}
       {error ? <ErrorState message={error} onRetry={reload} /> : null}
-      {!isLoading && !error && members?.length === 0 ? <EmptyState label="등록된 멤버가 없습니다." /> : null}
+      {!isLoading && !error && activeMembers.length === 0 ? <EmptyState label="등록된 멤버가 없습니다." /> : null}
 
       <div className="space-y-3">
-        {members?.map((member) => (
+        {activeMembers.map((member) => (
           <Card key={member.id}>
             <div className="flex items-center gap-3">
               <MemberAvatar name={member.name} color={member.color} size="lg" />
@@ -158,8 +160,8 @@ export default function MembersPage() {
               <button type="button" onClick={() => openEditForm(member)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-500 active:bg-slate-100" aria-label={`${member.name} 수정`}>
                 <Pencil aria-hidden="true" className="h-4 w-4" />
               </button>
-              <button type="button" onClick={() => deactivateMember(member.id)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-rose-600 active:bg-rose-50" aria-label={`${member.name} 비활성화`}>
-                <UserX aria-hidden="true" className="h-4 w-4" />
+              <button type="button" onClick={() => deactivateMember(member.id)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-rose-600 active:bg-rose-50" aria-label={`${member.name} 삭제`}>
+                <Trash2 aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
           </Card>
