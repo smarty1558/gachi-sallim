@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useMemo, useState } from "react";
-import { Pencil, Plus, Trash2, Users } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { AmountRow } from "@/components/AmountRow";
 import { Card } from "@/components/Card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/DataState";
@@ -323,35 +323,41 @@ export default function ExpensesPage() {
           const category = categoryOptions.find((option) => option.value === expense.category);
 
           return (
-            <Card key={expense.id}>
+            <Card key={expense.id} className="compact-expense-card">
               <div className="expense-card-main flex min-w-0 items-start gap-3">
                 {payer ? <MemberAvatar name={payer.name} color={payer.color} /> : null}
                 <div className="min-w-0 flex-1">
-                  <p className="break-keep text-lg font-black leading-7 text-ink">{expense.title}</p>
-                  <p className="mt-1 break-keep text-sm leading-6 text-slate-600">
-                    {category?.label} · {formatDate(expense.date)} · {payer?.name} 결제
-                  </p>
-                  {expense.memo ? <p className="mt-3 break-keep rounded-md bg-slate-50 p-3 text-sm leading-6 text-slate-700">{expense.memo}</p> : null}
+                  <div className="flex min-w-0 items-start justify-between gap-3">
+                    <p className="min-w-0 break-keep text-[15px] font-black leading-6 text-ink">{expense.title}</p>
+                    <p className="shrink-0 whitespace-nowrap text-[15px] font-black leading-6 tabular-nums text-ink">{formatCurrency(expense.amount)}</p>
+                  </div>
+                  <div className="mt-4 space-y-1 text-[13px] font-semibold leading-5 text-slate-600">
+                    <p className="break-keep">{expense.memo || category?.label}</p>
+                    <p>{formatDate(expense.date)}</p>
+                    <p>{payer?.name} 결제</p>
+                  </div>
                 </div>
               </div>
-              <div className="expense-card-actions mt-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="mr-auto min-w-fit font-black tabular-nums text-ink">{formatCurrency(expense.amount)}</p>
-                <div className="flex shrink-0 gap-2">
+              <div className="expense-card-actions -mt-8 flex justify-end">
+                <div className="flex shrink-0 items-center gap-2 text-[13px] font-black">
                   <button
                     type="button"
                     onClick={() => openEditForm(expense)}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-500 active:bg-slate-100"
+                    className="inline-flex min-h-10 items-center justify-center rounded-md px-1 text-slate-600 active:bg-slate-100"
                     aria-label={`${expense.title} 수정`}
                   >
-                    <Pencil aria-hidden="true" className="h-4 w-4" />
+                    수정
                   </button>
+                  <span className="text-slate-300" aria-hidden="true">
+                    /
+                  </span>
                   <button
                     type="button"
                     onClick={() => deleteExpense(expense.id)}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-rose-600 active:bg-rose-50"
+                    className="inline-flex min-h-10 items-center justify-center rounded-md px-1 text-rose-600 active:bg-rose-50"
                     aria-label={`${expense.title} 삭제`}
                   >
-                    <Trash2 aria-hidden="true" className="h-4 w-4" />
+                    삭제
                   </button>
                 </div>
               </div>

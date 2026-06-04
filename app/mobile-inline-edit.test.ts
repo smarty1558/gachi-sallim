@@ -45,6 +45,8 @@ describe("mobile inline edit layout", () => {
 
     expect(expensesSource).toContain("expense-card-main");
     expect(expensesSource).toContain("expense-card-actions");
+    expect(expensesSource).toContain("compact-expense-card");
+    expect(expensesSource).toContain("text-[15px]");
     expect(carTripsSource).toContain("trip-card-main");
     expect(carTripsSource).toContain("trip-card-actions");
   });
