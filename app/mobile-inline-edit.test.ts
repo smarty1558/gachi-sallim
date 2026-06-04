@@ -35,7 +35,17 @@ describe("mobile inline edit layout", () => {
 
     expect(pageHeaderSource).toContain("flex-col");
     expect(pageHeaderSource).toContain("min-w-0");
-    expect(expensesSource).toContain("xs:flex-row");
-    expect(carTripsSource).toContain("xs:flex-row");
+    expect(expensesSource).toContain("expense-card-main");
+    expect(carTripsSource).toContain("trip-card-main");
+  });
+
+  it("keeps mobile card titles separate from amount and action controls", () => {
+    const expensesSource = readProjectFile("app/expenses/page.tsx");
+    const carTripsSource = readProjectFile("app/car-trips/page.tsx");
+
+    expect(expensesSource).toContain("expense-card-main");
+    expect(expensesSource).toContain("expense-card-actions");
+    expect(carTripsSource).toContain("trip-card-main");
+    expect(carTripsSource).toContain("trip-card-actions");
   });
 });

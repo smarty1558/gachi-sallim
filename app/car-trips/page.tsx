@@ -354,22 +354,18 @@ function CarTripCard({
 
   return (
     <Card>
-      <div className="mb-4 flex flex-col gap-3 xs:flex-row xs:items-start">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          {driver ? <MemberAvatar name={driver.name} color={driver.color} /> : null}
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-              <div className="min-w-0">
-                <h2 className="break-words font-black text-ink">{trip.title}</h2>
-                <p className="break-words text-sm leading-5 text-slate-600">
-                  {formatDate(trip.date)} · {driver?.name} 운전 · {payer?.name} 결제
-                </p>
-              </div>
-              <p className="shrink-0 font-black tabular-nums text-ink">{formatCurrency(total)}</p>
-            </div>
-          </div>
+      <div className="trip-card-main flex min-w-0 items-start gap-3">
+        {driver ? <MemberAvatar name={driver.name} color={driver.color} /> : null}
+        <div className="min-w-0 flex-1">
+          <h2 className="break-keep text-lg font-black leading-7 text-ink">{trip.title}</h2>
+          <p className="mt-1 break-keep text-sm leading-6 text-slate-600">
+            {formatDate(trip.date)} · {driver?.name} 운전 · {payer?.name} 결제
+          </p>
         </div>
-        <div className="grid grid-cols-2 gap-2 xs:flex xs:shrink-0">
+      </div>
+      <div className="trip-card-actions mb-4 mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="mr-auto min-w-fit font-black tabular-nums text-ink">{formatCurrency(total)}</p>
+        <div className="flex shrink-0 gap-2">
           <button
             type="button"
             onClick={onEdit}

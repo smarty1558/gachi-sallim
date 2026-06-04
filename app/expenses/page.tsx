@@ -324,23 +324,19 @@ export default function ExpensesPage() {
 
           return (
             <Card key={expense.id}>
-              <div className="flex flex-col gap-3 xs:flex-row xs:items-start">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                  {payer ? <MemberAvatar name={payer.name} color={payer.color} /> : null}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-                      <div className="min-w-0">
-                        <p className="break-words font-black text-ink">{expense.title}</p>
-                        <p className="break-words text-sm leading-5 text-slate-600">
-                          {category?.label} · {formatDate(expense.date)} · {payer?.name} 결제
-                        </p>
-                      </div>
-                      <p className="shrink-0 font-black tabular-nums text-ink">{formatCurrency(expense.amount)}</p>
-                    </div>
-                    {expense.memo ? <p className="mt-3 break-words rounded-md bg-slate-50 p-3 text-sm leading-6 text-slate-700">{expense.memo}</p> : null}
-                  </div>
+              <div className="expense-card-main flex min-w-0 items-start gap-3">
+                {payer ? <MemberAvatar name={payer.name} color={payer.color} /> : null}
+                <div className="min-w-0 flex-1">
+                  <p className="break-keep text-lg font-black leading-7 text-ink">{expense.title}</p>
+                  <p className="mt-1 break-keep text-sm leading-6 text-slate-600">
+                    {category?.label} · {formatDate(expense.date)} · {payer?.name} 결제
+                  </p>
+                  {expense.memo ? <p className="mt-3 break-keep rounded-md bg-slate-50 p-3 text-sm leading-6 text-slate-700">{expense.memo}</p> : null}
                 </div>
-                <div className="grid grid-cols-2 gap-2 xs:flex xs:shrink-0">
+              </div>
+              <div className="expense-card-actions mt-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="mr-auto min-w-fit font-black tabular-nums text-ink">{formatCurrency(expense.amount)}</p>
+                <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
                     onClick={() => openEditForm(expense)}
