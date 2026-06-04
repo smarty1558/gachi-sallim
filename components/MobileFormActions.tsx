@@ -2,13 +2,19 @@ import { Check, X } from "lucide-react";
 
 export function MobileFormActions({
   submitLabel = "저장",
-  onCancel
+  onCancel,
+  sticky = true
 }: {
   submitLabel?: string;
   onCancel: () => void;
+  sticky?: boolean;
 }) {
   return (
-    <div className="sticky bottom-[4.75rem] z-30 -mx-4 mt-5 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+    <div
+      className={`-mx-4 mt-5 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 ${
+        sticky ? "sticky bottom-[4.75rem] z-30" : ""
+      }`}
+    >
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
